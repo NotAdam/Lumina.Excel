@@ -8,6 +8,7 @@ on:
 permissions:
   contents: write
   packages: write
+  id-token: write
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
@@ -59,6 +60,13 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         run: dotnet nuget push src/Lumina.Excel/bin/Release/*.nupkg -s https://nuget.pkg.github.com/${{ github.repository_owner }} -k ${{ secrets.GITHUB_TOKEN }}
 
+      - name: NuGet login
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: NuGet/login@v1
+        id: nuget_login
+        with:
+          user: NotAdam
+
       - name: Upload to NuGet
         if: startsWith(github.ref, 'refs/tags/')
-        run: dotnet nuget push src/Lumina.Excel/bin/Release/*.nupkg -s https://api.nuget.org/v3/index.json -k ${{ secrets.NUGET_API_KEY }}
+        run: dotnet nuget push src/Lumina.Excel/bin/Release/*.nupkg -s https://api.nuget.org/v3/index.json -k ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
